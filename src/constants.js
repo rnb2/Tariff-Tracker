@@ -29,6 +29,8 @@ export const LABELS = {
   PARKING: 'Паркоместо',
   MORTGAGE: 'Ипотека',
   CREDIT_CARDS: 'Кредитные карты',
+  UTILITIES_SUBTOTAL: 'Сумма услуг',
+  PAYMENTS_SUBTOTAL: 'Сумма платежей',
 };
 
 export const UNITS = {
