@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { calculateUtilitySum, formatCurrency, exportToCSV, buildDraftFromEntry, buildEntryDetailRows } from './utils';
+import { calculateUtilitySum, formatCurrency, exportToCSV, buildDraftFromEntry, buildEntryDetailRows, calculatePaymentsSubtotal, calculateUtilitiesSubtotal } from './utils';
 
 describe('calculateUtilitySum', () => {
   it('multiplies the positive difference by the rate', () => {
@@ -193,12 +193,60 @@ describe('buildEntryDetailRows', () => {
     };
     const rows = buildEntryDetailRows(entry, labels);
     const names = rows.map((r) => r['Услуга']);
-    expect(names).toEqual(['Паркоместо', 'ДержМолодь', 'Моно', 'ИТОГО']);
+    expect(names).toEqual(['Паркоместо', 'ДержМолодь', 'Моно', 'Сумма услуг', 'Сумма платежей', 'ИТОГО']);
+    expect(rows[rows.length - 2]['Сумма']).toBe(4700);
   });
 
   it('always appends a final ИТОГО row with the entry total', () => {
     const entry = { utilities: {}, total: 1234.56 };
     const rows = buildEntryDetailRows(entry, labels);
     expect(rows[rows.length - 1]).toEqual({ 'Услуга': 'ИТОГО', 'Пред. показ.': '', 'Тек. показ.': '', 'Сумма': 1234.56 });
+  });
+
+  it('puts a zero payments subtotal before ИТОГО when there are no payments', () => {
+    const entry = { utilities: {}, total: 0 };
+    const rows = buildEntryDetailRows(entry, labels);
+    expect(rows[rows.length - 2]).toEqual({ 'Услуга': 'Сумма платежей', 'Пред. показ.': '', 'Тек. показ.': '', 'Сумма': 0 });
+  });
+});
+
+describe('calculateUtilitiesSubtotal', () => {
+  it('sums utility sums only, parsing strings and rounding to cents', () => {
+    const entry = {
+      utilities: { gas: { sum: '100.1' }, rent: { sum: 200.2 }, heating: { sum: '' } },
+      parking: 500,
+      creditCards: [{ name: 'Моно', amount: 1200 }],
+    };
+    expect(calculateUtilitiesSubtotal(entry)).toBe(300.3);
+  });
+
+  it('handles old entries with missing utilities', () => {
+    expect(calculateUtilitiesSubtotal({})).toBe(0);
+  });
+
+  it('is shown in detail rows right before the payments subtotal', () => {
+    const entry = { utilities: { gas: { previous: 1, current: 2, sum: 45 } }, parking: 10, total: 55 };
+    const rows = buildEntryDetailRows(entry, {});
+    expect(rows.slice(-3).map((r) => [r['Услуга'], r['Сумма']])).toEqual([
+      ['Сумма услуг', 45],
+      ['Сумма платежей', 10],
+      ['ИТОГО', 55],
+    ]);
+  });
+});
+
+describe('calculatePaymentsSubtotal', () => {
+  it('sums parking, mortgages and credit cards, parsing strings and rounding to cents', () => {
+    const entry = {
+      utilities: { gas: { sum: 999 } },
+      parking: '500.1',
+      mortgages: [{ name: 'ДержМолодь', amount: '3000' }],
+      creditCards: [{ name: 'Моно', amount: 1200.2 }, { name: 'ПУМБ', amount: '' }],
+    };
+    expect(calculatePaymentsSubtotal(entry)).toBe(4700.3);
+  });
+
+  it('handles old entries with missing fields', () => {
+    expect(calculatePaymentsSubtotal({})).toBe(0);
   });
 });

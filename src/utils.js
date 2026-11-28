@@ -73,9 +73,38 @@ export const buildEntryDetailRows = (entry, labels) => {
     }
   });
 
+  rows.push({
+    'Услуга': labels.UTILITIES_SUBTOTAL || 'Сумма услуг',
+    'Пред. показ.': '',
+    'Тек. показ.': '',
+    'Сумма': calculateUtilitiesSubtotal(entry),
+  });
+
+  rows.push({
+    'Услуга': labels.PAYMENTS_SUBTOTAL || 'Сумма платежей',
+    'Пред. показ.': '',
+    'Тек. показ.': '',
+    'Сумма': calculatePaymentsSubtotal(entry),
+  });
+
   rows.push({ 'Услуга': 'ИТОГО', 'Пред. показ.': '', 'Тек. показ.': '', 'Сумма': Number(entry?.total) || 0 });
 
   return rows;
+};
+
+// Sum of all utility rows (their `sum` fields), rounded to cents.
+export const calculateUtilitiesSubtotal = (entry) => {
+  let sum = 0;
+  Object.values(entry?.utilities || {}).forEach((u) => { sum += parseFloat(u?.sum) || 0; });
+  return Math.round(sum * 100) / 100;
+};
+
+// Parking + mortgages + credit cards (everything except utilities), rounded to cents.
+export const calculatePaymentsSubtotal = (entry) => {
+  let sum = parseFloat(entry?.parking) || 0;
+  (entry?.mortgages || []).forEach((m) => { sum += parseFloat(m.amount) || 0; });
+  (entry?.creditCards || []).forEach((c) => { sum += parseFloat(c.amount) || 0; });
+  return Math.round(sum * 100) / 100;
 };
 
 export const formatCurrency = (amount) => {
@@ -172,6 +201,18 @@ export const exportToPDF = async (entry, labels) => {
     });
   }
   
+  const utilitiesSubtotal = calculateUtilitiesSubtotal(entry);
+  tableData.push([
+    { content: labels.UTILITIES_SUBTOTAL || 'Сумма услуг', colSpan: 3, styles: { halign: 'right' } },
+    `${utilitiesSubtotal.toFixed(2)} ₴`
+  ]);
+
+  const paymentsSubtotal = calculatePaymentsSubtotal(entry);
+  tableData.push([
+    { content: labels.PAYMENTS_SUBTOTAL || 'Сумма платежей', colSpan: 3, styles: { halign: 'right' } },
+    `${paymentsSubtotal.toFixed(2)} ₴`
+  ]);
+
   const totalVal = parseFloat(entry.total) || 0;
   tableData.push([
     { content: 'ИТОГО К ОПЛАТЕ', colSpan: 3, styles: { halign: 'right', fontStyle: 'bold' } },

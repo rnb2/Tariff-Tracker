@@ -150,7 +150,7 @@ export default function HistoryView({ history, setHistory, onUseAsTemplate, onEd
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {buildEntryDetailRows(viewingEntry, LABELS).map((row, idx, rows) => (
-                    <tr key={idx} className={idx === rows.length - 1 ? 'font-bold text-blue-600' : ''}>
+                    <tr key={idx} className={idx === rows.length - 1 ? 'font-bold text-blue-600' : idx >= rows.length - 3 ? 'font-semibold' : ''}>
                       <td className="py-2 pr-2">{row['Услуга']}</td>
                       <td className="py-2 pr-2">{row['Пред. показ.']}</td>
                       <td className="py-2 pr-2">{row['Тек. показ.']}</td>

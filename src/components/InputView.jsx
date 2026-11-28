@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { UTILITY_TYPES, LABELS, UNITS } from '../constants';
-import { calculateUtilitySum, formatCurrency, exportToPDF } from '../utils';
+import { calculateUtilitySum, calculatePaymentsSubtotal, calculateUtilitiesSubtotal, formatCurrency, exportToPDF } from '../utils';
 import { Save, Plus, Trash2, FileDown } from 'lucide-react';
 
 export default function InputView({ draft, setDraft, rates, onSave, editingEntryId = null }) {
@@ -247,19 +247,15 @@ export default function InputView({ draft, setDraft, rates, onSave, editingEntry
             </div>
             <div className="mt-6 space-y-3 border-t border-white/20 pt-6 text-sm">
               <div className="flex justify-between">
-                <span className="opacity-70">Коммуналка:</span>
+                <span className="opacity-70">{LABELS.UTILITIES_SUBTOTAL}:</span>
                 <span className="font-semibold">
-                  {formatCurrency(Object.values(draft.utilities).reduce((s, u) => s + (parseFloat(u.sum) || 0), 0))}
+                  {formatCurrency(calculateUtilitiesSubtotal(draft))}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="opacity-70">Другое:</span>
+                <span className="opacity-70">{LABELS.PAYMENTS_SUBTOTAL}:</span>
                 <span className="font-semibold">
-                  {formatCurrency(
-                    (parseFloat(draft.parking) || 0) + 
-                    draft.creditCards.reduce((s, c) => s + (parseFloat(c.amount) || 0), 0) +
-                    draft.mortgages.reduce((s, m) => s + (parseFloat(m.amount) || 0), 0)
-                  )}
+                  {formatCurrency(calculatePaymentsSubtotal(draft))}
                 </span>
               </div>
             </div>
