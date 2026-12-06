@@ -1,10 +1,29 @@
-import { useState } from 'react';
-import { formatCurrency, exportToCSV, buildEntryDetailRows } from '../utils';
-import { Trash2, Download, Copy, X, Pencil } from 'lucide-react';
+import { useState, useRef } from 'react';
+import { formatCurrency, exportToCSV, exportToJSON, parseBackup, buildEntryDetailRows } from '../utils';
+import { Trash2, Download, Upload, Copy, X, Pencil } from 'lucide-react';
 import { LABELS } from '../constants';
 
-export default function HistoryView({ history, setHistory, onUseAsTemplate, onEditEntry }) {
+export default function HistoryView({ history, setHistory, rates, setRates, onUseAsTemplate, onEditEntry }) {
   const [viewingEntry, setViewingEntry] = useState(null);
+  const fileInputRef = useRef(null);
+
+  const handleExportJSON = () => {
+    exportToJSON(history, rates, `tariff_tracker_backup_${new Date().toISOString().split('T')[0]}.json`);
+  };
+
+  const handleImportJSON = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      const { history: imported, rates: importedRates } = parseBackup(await file.text());
+      if (!window.confirm(`Заменить текущие данные записями из файла (${imported.length})? Текущая история будет перезаписана.`)) return;
+      setHistory(imported);
+      if (importedRates) setRates({ ...rates, ...importedRates });
+    } catch (err) {
+      window.alert(err.message);
+    }
+  };
 
   const deleteEntry = (id) => {
     if (window.confirm('Удалить эту запись?')) {
@@ -36,13 +55,30 @@ export default function HistoryView({ history, setHistory, onUseAsTemplate, onEd
           <h2 className="text-2xl font-bold">История расчетов</h2>
           <p className="text-slate-500 text-sm">Ваши сохраненные данные за прошлые периоды</p>
         </div>
+        <div className="flex gap-2">
+          <input ref={fileInputRef} type="file" accept="application/json,.json" onChange={handleImportJSON} className="hidden" />
+          <button
+            onClick={() => fileInputRef.current?.click()}
+            className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 transition-all"
+          >
+            <Upload size={18} />
+            Импорт JSON
+          </button>
+          <button
+            onClick={handleExportJSON}
+            className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 transition-all"
+          >
+            <Download size={18} />
+            Экспорт JSON
+          </button>
         <button 
-          onClick={handleExport}
-          className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 transition-all"
+            onClick={handleExport}
+            className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 transition-all"
         >
           <Download size={18} />
           Экспорт CSV
         </button>
+        </div>
       </header>
 
       <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">

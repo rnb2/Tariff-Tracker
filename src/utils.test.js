@@ -250,3 +250,18 @@ describe('calculatePaymentsSubtotal', () => {
     expect(calculatePaymentsSubtotal({})).toBe(0);
   });
 });
+
+describe('parseBackup', () => {
+  it('parses a valid backup', async () => {
+    const { parseBackup, buildBackup } = await import('./utils');
+    const text = JSON.stringify(buildBackup([{ id: 1, date: '2026-01-01' }], { gas: 5 }));
+    expect(parseBackup(text)).toEqual({ history: [{ id: 1, date: '2026-01-01' }], rates: { gas: 5 } });
+  });
+
+  it('rejects invalid input', async () => {
+    const { parseBackup } = await import('./utils');
+    expect(() => parseBackup('nope')).toThrow();
+    expect(() => parseBackup('{"a":1}')).toThrow();
+    expect(() => parseBackup('{"history":[{"x":1}]}')).toThrow();
+  });
+});

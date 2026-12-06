@@ -118,6 +118,8 @@ function App() {
           <HistoryView
             history={history}
             setHistory={setHistory}
+            rates={rates}
+            setRates={setRates}
             onEditEntry={(entry) => {
               setCurrentDraft(buildDraftFromEntry(entry, Object.values(UTILITY_TYPES), { forEditing: true }));
               setEditingEntryId(entry.id);

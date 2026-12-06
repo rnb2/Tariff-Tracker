@@ -1,0 +1,134 @@
+{
+  "app": "tariff-tracker",
+  "version": 1,
+  "exportedAt": "2026-12-06T13:58:13.680Z",
+  "history": [
+    {
+      "date": "2026-11-28",
+      "utilities": {
+        "heating": {
+          "previous": "",
+          "current": "",
+          "sum": 24.94
+        },
+        "electricityDay": {
+          "previous": "",
+          "current": "",
+          "sum": 0
+        },
+        "electricityNight": {
+          "previous": "",
+          "current": "",
+          "sum": 1878.52
+        },
+        "waterKitchen": {
+          "previous": "118",
+          "current": "",
+          "sum": 0
+        },
+        "waterBathroom": {
+          "previous": "246",
+          "current": "",
+          "sum": 1044.73
+        },
+        "gas": {
+          "previous": "",
+          "current": "",
+          "sum": 20.71
+        },
+        "rent": {
+          "previous": "",
+          "current": "",
+          "sum": 579.24
+        }
+      },
+      "parking": 1300,
+      "creditCards": [
+        {
+          "name": "Моно",
+          "amount": 3000
+        },
+        {
+          "name": "ПУМБ",
+          "amount": 1000
+        }
+      ],
+      "mortgages": [
+        {
+          "name": "ДержМолодь",
+          "amount": 12200
+        }
+      ],
+      "id": 1795866368125,
+      "total": 21048.14
+    },
+    {
+      "date": "2026-10-25",
+      "utilities": {
+        "heating": {
+          "previous": "",
+          "current": "",
+          "sum": 24.94
+        },
+        "electricityDay": {
+          "previous": "",
+          "current": "",
+          "sum": 0
+        },
+        "electricityNight": {
+          "previous": "",
+          "current": "",
+          "sum": 1751.76
+        },
+        "waterKitchen": {
+          "previous": "114",
+          "current": "118",
+          "sum": 0
+        },
+        "waterBathroom": {
+          "previous": "236",
+          "current": "246",
+          "sum": 1084.26
+        },
+        "gas": {
+          "previous": "",
+          "current": "",
+          "sum": 0
+        },
+        "rent": {
+          "previous": "",
+          "current": "",
+          "sum": 579.24
+        }
+      },
+      "parking": 1300,
+      "creditCards": [
+        {
+          "name": "Моно",
+          "amount": 5000
+        },
+        {
+          "name": "ПУМБ",
+          "amount": 1000
+        }
+      ],
+      "mortgages": [
+        {
+          "name": "ДержМолодь",
+          "amount": 12350
+        }
+      ],
+      "id": 1792919333404,
+      "total": 23090.2
+    }
+  ],
+  "rates": {
+    "heating": 0,
+    "electricityDay": 4.32,
+    "electricityNight": 2.16,
+    "waterKitchen": 0,
+    "waterBathroom": 0,
+    "gas": 0,
+    "rent": 0
+  }
+}

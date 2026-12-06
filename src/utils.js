@@ -230,3 +230,42 @@ export const exportToPDF = async (entry, labels) => {
 
   doc.save(`utility-report-${entry.date || 'draft'}.pdf`);
 };
+
+export const buildBackup = (history, rates) => ({
+  app: 'tariff-tracker',
+  version: 1,
+  exportedAt: new Date().toISOString(),
+  history: history || [],
+  rates: rates || {},
+});
+
+export const exportToJSON = (history, rates, filename = 'tariff_tracker_backup.json') => {
+  const blob = new Blob([JSON.stringify(buildBackup(history, rates), null, 2)], { type: 'application/json;charset=utf-8;' });
+  const link = document.createElement('a');
+  const url = URL.createObjectURL(blob);
+  link.setAttribute('href', url);
+  link.setAttribute('download', filename);
+  link.style.visibility = 'hidden';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+};
+
+// Parses and validates a backup file's text. Throws Error with a readable message on bad input.
+export const parseBackup = (text) => {
+  let data;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    throw new Error('Файл не является корректным JSON');
+  }
+  if (!data || typeof data !== 'object' || !Array.isArray(data.history)) {
+    throw new Error('Неверный формат резервной копии');
+  }
+  const history = data.history.filter((e) => e && typeof e === 'object' && e.id !== undefined && typeof e.date === 'string');
+  if (history.length !== data.history.length) {
+    throw new Error('В файле есть некорректные записи');
+  }
+  const rates = data.rates && typeof data.rates === 'object' && !Array.isArray(data.rates) ? data.rates : null;
+  return { history, rates };
+};
