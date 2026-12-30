@@ -31,6 +31,14 @@ is no backend, account, or sync — data stays on the device it was entered on
 and is lost if browser storage is cleared. Use the CSV/PDF export regularly
 if you want a backup, since there is currently no import mechanism.
 
+## Install on a phone (PWA)
+
+Pushing to `master` runs `.github/workflows/deploy.yml`, which publishes the app
+to GitHub Pages (once: repository Settings → Pages → Source: **GitHub Actions**).
+Open the published URL in Safari, then Share → **Add to Home Screen**. The app
+then works offline. Data does not sync between devices: move it with the JSON
+backup export/import in History.
+
 ## Tech stack
 
 - [React](https://react.dev/) 19 + [Vite](https://vite.dev/)
