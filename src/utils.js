@@ -2,6 +2,13 @@ import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { ROBOTO_REGULAR_BASE64 } from './assets/robotoFont';
 
+// Cleans up typed amounts: "1 234,5" -> "1234.5". Returns null if the text is not a non-negative number.
+export const normalizeDecimalInput = (raw) => {
+  const text = String(raw).replace(/\s/g, '').replace(',', '.');
+  if (!/^\d*\.?\d*$/.test(text)) return null;
+  return text.startsWith('.') ? `0${text}` : text;
+};
+
 export const calculateUtilitySum = (current, previous, rate) => {
   const numCurrent = Number(current);
   const numPrevious = Number(previous);

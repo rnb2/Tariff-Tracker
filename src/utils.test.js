@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { calculateUtilitySum, formatCurrency, exportToCSV, buildDraftFromEntry, buildEntryDetailRows, calculatePaymentsSubtotal, calculateUtilitiesSubtotal } from './utils';
+import { normalizeDecimalInput, calculateUtilitySum, formatCurrency, exportToCSV, buildDraftFromEntry, buildEntryDetailRows, calculatePaymentsSubtotal, calculateUtilitiesSubtotal } from './utils';
 
 describe('calculateUtilitySum', () => {
   it('multiplies the positive difference by the rate', () => {
@@ -263,5 +263,20 @@ describe('parseBackup', () => {
     expect(() => parseBackup('nope')).toThrow();
     expect(() => parseBackup('{"a":1}')).toThrow();
     expect(() => parseBackup('{"history":[{"x":1}]}')).toThrow();
+  });
+});
+
+describe('normalizeDecimalInput', () => {
+  it('accepts comma or dot and drops spaces', () => {
+    expect(normalizeDecimalInput('1 234,50')).toBe('1234.50');
+    expect(normalizeDecimalInput('4.')).toBe('4.');
+    expect(normalizeDecimalInput(',5')).toBe('0.5');
+    expect(normalizeDecimalInput('')).toBe('');
+  });
+
+  it('rejects text that is not a non-negative number', () => {
+    ['abc', '-1', '1e5', '1.2.3', '1,234.50'].forEach((raw) => {
+      expect(normalizeDecimalInput(raw)).toBeNull();
+    });
   });
 });

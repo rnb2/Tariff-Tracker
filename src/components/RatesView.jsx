@@ -1,4 +1,5 @@
 import { LABELS, UNITS, UTILITY_TYPES } from '../constants';
+import DecimalInput from './DecimalInput';
 
 export default function RatesView({ rates, setRates }) {
   const handleRateChange = (type, value) => {
@@ -20,10 +21,9 @@ export default function RatesView({ rates, setRates }) {
               {LABELS[type]}
             </label>
             <div className="flex items-center gap-3">
-              <input 
-                type="number" step="any" 
+              <DecimalInput
                 value={rates[type]}
-                onChange={(e) => handleRateChange(type, e.target.value)}
+                onChange={(value) => handleRateChange(type, value)}
                 className="w-full rounded-lg border border-slate-200 px-4 py-2 text-lg font-bold text-blue-600 focus:border-blue-500 outline-none"
               />
               <span className="text-sm text-slate-400 font-medium whitespace-nowrap">

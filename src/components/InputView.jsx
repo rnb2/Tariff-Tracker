@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { UTILITY_TYPES, LABELS, UNITS } from '../constants';
 import { calculateUtilitySum, calculatePaymentsSubtotal, calculateUtilitiesSubtotal, formatCurrency, exportToPDF } from '../utils';
+import DecimalInput from './DecimalInput';
 import { Save, Plus, Trash2, FileDown } from 'lucide-react';
 
 export default function InputView({ draft, setDraft, rates, onSave, editingEntryId = null }) {
@@ -130,29 +131,26 @@ export default function InputView({ draft, setDraft, rates, onSave, editingEntry
                     <div className="text-xs text-slate-400 mt-1">{UNITS[type]} (Тариф: {rates[type]})</div>
                   </div>
                   <div className="sm:col-span-1">
-                    <input 
-                      type="number" step="any" 
+                    <DecimalInput
                       placeholder="Пред."
                       value={draft.utilities[type].previous}
-                      onChange={(e) => handleUtilityChange(type, 'previous', e.target.value)}
+                      onChange={(value) => handleUtilityChange(type, 'previous', value)}
                       className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition-all"
                     />
                   </div>
                   <div className="sm:col-span-1">
-                    <input 
-                      type="number" step="any" 
+                    <DecimalInput
                       placeholder="Тек."
                       value={draft.utilities[type].current}
-                      onChange={(e) => handleUtilityChange(type, 'current', e.target.value)}
+                      onChange={(value) => handleUtilityChange(type, 'current', value)}
                       className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition-all"
                     />
                   </div>
                   <div className="sm:col-span-1">
-                    <input 
-                      type="number" step="any" 
+                    <DecimalInput
                       placeholder="Сумма"
                       value={draft.utilities[type].sum}
-                      onChange={(e) => handleManualSumChange(type, e.target.value)}
+                      onChange={(value) => handleManualSumChange(type, value)}
                       className="w-full rounded-lg border border-blue-100 bg-blue-50/30 px-3 py-2 text-sm font-medium text-blue-700 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition-all"
                     />
                   </div>
@@ -170,22 +168,20 @@ export default function InputView({ draft, setDraft, rates, onSave, editingEntry
               <div className="space-y-4">
                 <div>
                   <label className="text-xs font-semibold text-slate-500 uppercase">Паркоместо</label>
-                  <input 
-                    type="number" step="any" 
+                  <DecimalInput
                     value={draft.parking}
-                    onChange={(e) => setDraft({ ...draft, parking: e.target.value })}
+                    onChange={(value) => setDraft({ ...draft, parking: value })}
                     className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 outline-none"
                   />
                 </div>
                 {draft.mortgages.map((m, idx) => (
                   <div key={idx}>
                     <label className="text-xs font-semibold text-slate-500 uppercase">{m.name}</label>
-                    <input 
-                      type="number" step="any" 
+                    <DecimalInput
                       value={m.amount}
-                      onChange={(e) => {
+                      onChange={(value) => {
                         const newM = [...draft.mortgages];
-                        newM[idx].amount = e.target.value;
+                        newM[idx].amount = value;
                         setDraft({ ...draft, mortgages: newM });
                       }}
                       className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 outline-none"
@@ -218,11 +214,10 @@ export default function InputView({ draft, setDraft, rates, onSave, editingEntry
                       onChange={(e) => updateCreditCard(idx, 'name', e.target.value)}
                       className="flex-1 rounded-lg border border-slate-200 px-3 py-1.5 text-sm focus:border-blue-500 outline-none"
                     />
-                    <input 
-                      type="number" step="any" 
+                    <DecimalInput
                       placeholder="Сумма"
                       value={card.amount}
-                      onChange={(e) => updateCreditCard(idx, 'amount', e.target.value)}
+                      onChange={(value) => updateCreditCard(idx, 'amount', value)}
                       className="w-24 rounded-lg border border-slate-200 px-3 py-1.5 text-sm focus:border-blue-500 outline-none"
                     />
                     <button 
