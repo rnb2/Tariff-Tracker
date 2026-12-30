@@ -50,12 +50,12 @@ export default function HistoryView({ history, setHistory, rates, setRates, onUs
 
   return (
     <div className="space-y-6">
-      <header className="flex items-center justify-between">
+      <header className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 className="text-2xl font-bold">История расчетов</h2>
           <p className="text-slate-500 text-sm">Ваши сохраненные данные за прошлые периоды</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <input ref={fileInputRef} type="file" accept="application/json,.json" onChange={handleImportJSON} className="hidden" />
           <button
             onClick={() => fileInputRef.current?.click()}
@@ -86,10 +86,10 @@ export default function HistoryView({ history, setHistory, rates, setRates, onUs
           <table className="w-full text-left text-sm">
             <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
               <tr>
-                <th className="px-6 py-4">Дата</th>
-                <th className="px-6 py-4">Сумма</th>
-                <th className="px-6 py-4 hidden md:table-cell">Детали</th>
-                <th className="px-6 py-4 text-right">Действия</th>
+                <th className="px-3 sm:px-6 py-4">Дата</th>
+                <th className="px-3 sm:px-6 py-4">Сумма</th>
+                <th className="px-3 sm:px-6 py-4 hidden md:table-cell">Детали</th>
+                <th className="px-3 sm:px-6 py-4 text-right">Действия</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -106,10 +106,10 @@ export default function HistoryView({ history, setHistory, rates, setRates, onUs
                     onClick={() => setViewingEntry(entry)}
                     className="cursor-pointer hover:bg-slate-50/50 transition-colors"
                   >
-                    <td className="whitespace-nowrap px-6 py-4 font-medium">
+                    <td className="px-3 sm:px-6 py-4 font-medium sm:whitespace-nowrap">
                       {new Date(entry.date).toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' })}
                     </td>
-                    <td className="px-6 py-4 font-bold text-blue-600">
+                    <td className="whitespace-nowrap px-3 sm:px-6 py-4 font-bold text-blue-600">
                       {formatCurrency(entry.total)}
                     </td>
                     <td className="px-6 py-4 hidden md:table-cell text-slate-500 max-w-xs truncate">
@@ -118,8 +118,8 @@ export default function HistoryView({ history, setHistory, rates, setRates, onUs
                         .map(([k]) => LABELS[k])
                         .join(', ')}
                     </td>
-                    <td className="px-6 py-4 text-right">
-                      <div className="flex justify-end gap-2">
+                    <td className="px-3 sm:px-6 py-4 text-right">
+                      <div className="flex justify-end sm:gap-2">
                         <button
                           onClick={(e) => { e.stopPropagation(); onEditEntry?.(entry); }}
                           title="Редактировать запись"
